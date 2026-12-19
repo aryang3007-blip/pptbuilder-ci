@@ -1,6 +1,5 @@
+# pptbuilder — standalone PPT/Word/Excel builder (ported from AURA docgen)
 python-pptx>=0.6.21
 openpyxl>=3.0
 python-docx>=0.8.11
-Pillow>=10.0
-requests>=2.31
-ddgs>=4.0
+ddgs>=4.0        # optional: enables web image search in the Visual Resolution Engine
