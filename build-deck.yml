@@ -1,0 +1,120 @@
+name: Build educator deck (pptbuilder)
+on:
+  workflow_dispatch:
+    inputs:
+      spec_url:
+        description: 'Optional HTTPS URL to a JSON spec (recommended for large/50+ slide decks)'
+        required: false
+        type: string
+      spec_json:
+        description: 'Inline JSON fallback for small specs; spec_url takes precedence'
+        required: false
+        type: string
+      job_id:
+        description: 'Make.com job identifier'
+        required: true
+        type: string
+      notify_webhook:
+        description: 'Optional webhook override; GitHub secret NOTIFY_WEBHOOK takes precedence'
+        required: false
+        type: string
+      allow_short:
+        description: 'Set to true to suppress short-deck warnings on smoke tests'
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SPEC_URL: ${{ inputs.spec_url }}
+      SPEC_JSON: ${{ inputs.spec_json }}
+      JOB_ID: ${{ inputs.job_id }}
+      ALLOW_SHORT: ${{ inputs.allow_short }}
+      NOTIFY_WEBHOOK: ${{ secrets.NOTIFY_WEBHOOK || inputs.notify_webhook }}
+      GEMINI_IMAGE_KEY: ${{ secrets.GEMINI_IMAGE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Fetch or write spec.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "$SPEC_URL" ]]; then
+            if [[ "$SPEC_URL" != https://* ]]; then
+              echo 'ERROR: spec_url must be an HTTPS URL.' >&2
+              exit 1
+            fi
+            curl --fail-with-body --location --silent --show-error \
+              --retry 5 --retry-all-errors --retry-delay 2 \
+              --connect-timeout 20 --max-time 180 "$SPEC_URL" -o spec.json
+          elif [[ -n "$SPEC_JSON" ]]; then
+            python -c 'import os; from pathlib import Path; Path("spec.json").write_text(os.environ["SPEC_JSON"], encoding="utf-8")'
+          else
+            echo 'ERROR: provide spec_url or spec_json.' >&2
+            exit 1
+          fi
+      - name: Validate spec JSON
+        run: |
+          python - <<'PY'
+          import json, sys
+          data = json.load(open("spec.json", encoding="utf-8"))
+          if not isinstance(data, dict) or not isinstance(data.get("slides"), list) or not data["slides"]:
+              sys.exit("ERROR: spec.json must contain a non-empty slides[] array.")
+          print(f"Valid spec: {len(data['slides'])} slide(s).")
+          PY
+      - name: Build deck with pptbuilder
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [[ "${ALLOW_SHORT:-false}" == "true" ]]; then
+            EXTRA_ARGS+=(--allow-short)
+          fi
+          python run_job.py --input spec.json --state state.json \
+            --output deck.pptx --report build_report.json --work-dir out "${EXTRA_ARGS[@]}"
+      - name: Upload deck and build report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: deck-${{ inputs.job_id }}
+          path: |
+            deck.pptx
+            build_report.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Notify webhook on failure
+        if: ${{ failure() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$NOTIFY_WEBHOOK" ]]; then
+            echo 'Failure notification skipped: NOTIFY_WEBHOOK is empty.'
+            exit 0
+          fi
+          FAILED_SLIDES='[]'
+          if [[ -f state.json ]]; then
+            FAILED_SLIDES=$(jq -c '.failed // []' state.json 2>/dev/null || printf '[]')
+          fi
+          payload=$(jq -cn --arg job_id "$JOB_ID" \
+            --arg status 'failure' \
+            --arg run_url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --argjson failed_slides "$FAILED_SLIDES" \
+            '{job_id:$job_id,status:$status,run_url:$run_url,failed_slides:$failed_slides}')
+          http_code=$(curl --silent --show-error --location --max-time 30 \
+            --retry 2 --retry-all-errors --retry-delay 2 \
+            -o webhook-response.txt -w '%{http_code}' \
+            -H 'Content-Type: application/json' -X POST \
+            --data "$payload" "$NOTIFY_WEBHOOK")
+          echo "Webhook HTTP status: ${http_code:-000}"
+          if [[ ! "$http_code" =~ ^2[0-9][0-9]$ ]]; then
+            cat webhook-response.txt >&2 || true
+            exit 1
+          fi
