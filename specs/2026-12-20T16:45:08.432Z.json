@@ -1,0 +1,29 @@
+{
+  "title": "General Presentation",
+  "theme": "professional-light",
+  "slides": [
+    {
+      "layout": "title",
+      "title": "General Presentation",
+      "subtitle": "Overview and Key Concepts"
+    },
+    {
+      "layout": "bullets",
+      "title": "Introduction",
+      "bullets": [
+        "Welcome and objectives",
+        "Agenda for the session",
+        "Core themes to be explored"
+      ]
+    },
+    {
+      "layout": "conclusion",
+      "title": "Conclusion",
+      "bullets": [
+        "Summary of key takeaways",
+        "Next steps and action items",
+        "Q & A"
+      ]
+    }
+  ]
+}
