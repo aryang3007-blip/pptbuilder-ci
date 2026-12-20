@@ -1,0 +1,26 @@
+{
+  "title": "Presentation",
+  "theme": "professional-light",
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Presentation Title",
+      "subtitle": "Overview and Introduction"
+    },
+    {
+      "layout": "bullets",
+      "title": "Agenda",
+      "bullets": [
+        "Introduction",
+        "Key Concepts",
+        "Discussion",
+        "Conclusion"
+      ]
+    },
+    {
+      "layout": "conclusion",
+      "title": "Summary",
+      "subtitle": "Thank you for your attention."
+    }
+  ]
+}
