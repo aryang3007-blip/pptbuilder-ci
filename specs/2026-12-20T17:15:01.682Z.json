@@ -1,0 +1,71 @@
+{
+  "title": "Cars: History, Science, and the Future",
+  "theme": "academic",
+  "slides": [
+    {
+      "layout": "title",
+      "title": "The World of Cars",
+      "subtitle": "How they work, their history, and where they are taking us"
+    },
+    {
+      "layout": "bullets",
+      "title": "A Brief History of the Automobile",
+      "subtitle": "From steam carriages to modern marvels",
+      "bullets": [
+        "1886: Karl Benz invents the first true gasoline-powered car.",
+        "Early 1900s: Henry Ford introduces the assembly line, making cars affordable for everyday families.",
+        "Mid-1900s: Cars become a symbol of freedom and shape the design of modern cities and highways.",
+        "Today: Over 1 billion cars are driven around the world every single day!"
+      ]
+    },
+    {
+      "layout": "two-column",
+      "title": "Inside the Machine: How Cars Work",
+      "subtitle": "The main systems that make a car move",
+      "leftTitle": "Gasoline Power",
+      "leftBullets": [
+        "Uses an internal combustion engine.",
+        "Burns fuel and air to create tiny explosions.",
+        "Pistons move up and down to turn the crankshaft.",
+        "Requires oil, coolant, and regular maintenance."
+      ],
+      "rightTitle": "Electric Power",
+      "rightBullets": [
+        "Uses large battery packs instead of an engine.",
+        "Powered by electricity plugged in from the grid.",
+        "Electric motors spin the wheels instantly.",
+        "Produces zero tailpipe emissions while driving."
+      ]
+    },
+    {
+      "layout": "stats",
+      "title": "Fun Facts & Numbers About Cars",
+      "subtitle": "Mind-blowing statistics for young engineers",
+      "stats": [
+        {
+          "number": "30,000",
+          "label": "Parts in a typical modern car"
+        },
+        {
+          "number": "1,000+",
+          "label": "Miles a car can travel on a single charge for future EVs"
+        },
+        {
+          "number": "1886",
+          "label": "The year the first gasoline car was patented"
+        }
+      ]
+    },
+    {
+      "layout": "conclusion",
+      "title": "The Future of Transportation",
+      "subtitle": "What will cars look like when you grow up?",
+      "bullets": [
+        "Self-driving technology using cameras, sensors, and artificial intelligence.",
+        "Flying cars and personal aerial vehicles being tested today.",
+        "Cleaner energy sources like hydrogen fuel cells and solar power.",
+        "Smart roads that can wirelessly charge your car as you drive."
+      ]
+    }
+  ]
+}
