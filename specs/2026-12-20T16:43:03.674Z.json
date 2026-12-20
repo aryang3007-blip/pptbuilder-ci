@@ -1,0 +1,28 @@
+{
+  "title": "Presentation",
+  "theme": "professional-light",
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Presentation Title",
+      "subtitle": "Subtitle or Topic Overview"
+    },
+    {
+      "layout": "bullets",
+      "title": "Introduction",
+      "bullets": [
+        "Key objective 1",
+        "Key objective 2",
+        "Overview of topics to be covered"
+      ]
+    },
+    {
+      "layout": "conclusion",
+      "title": "Conclusion",
+      "bullets": [
+        "Summary of main takeaways",
+        "Next steps and future directions"
+      ]
+    }
+  ]
+}
